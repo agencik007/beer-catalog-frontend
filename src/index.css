@@ -9,6 +9,7 @@
 }
 
 html {
+	overflow-x: clip;
 	scrollbar-color: var(--ink) var(--paper);
 	-webkit-text-size-adjust: 100%;
 }
@@ -212,6 +213,9 @@ button {
 #root {
 	display: flex;
 	flex-direction: column;
+	/* Full-bleed decorations (the pager band and rule) spill past the viewport;
+	   clip, unlike hidden, keeps position: sticky working */
+	overflow-x: clip;
 	min-height: 100vh;
 	min-height: 100svh;
 }
