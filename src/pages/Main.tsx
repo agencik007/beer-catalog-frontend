@@ -34,13 +34,17 @@ export function Main() {
 				limit,
 			})
 		);
-
-		return () => {
-			dispatch(reset());
-		};
 	}, [page, limit, attempt, dispatch]);
 
-	if (isLoading) {
+	// Clear the list only when leaving the view, so paging keeps the grid on screen
+	useEffect(
+		() => () => {
+			dispatch(reset());
+		},
+		[dispatch]
+	);
+
+	if (isLoading && results.length === 0) {
 		return <Spinner />;
 	}
 
@@ -79,7 +83,9 @@ export function Main() {
 				page={page}
 				pageCount={pageCount}
 				results={results}
+				isLoading={isLoading}
 				onFirstPage={() => setPage(1)}
+				onDeleted={() => setAttempt((n) => n + 1)}
 				empty={
 					<>
 						<h2>{t('list.emptyTitle')}</h2>

@@ -17,6 +17,8 @@ interface BeersStateInterface {
 	isSuccess: boolean;
 	isLoading: boolean;
 	message: string | unknown;
+	/** Latest list request; answers to older ones are ignored */
+	listRequestId: string | null;
 }
 
 const initialState: BeersStateInterface = {
@@ -32,6 +34,7 @@ const initialState: BeersStateInterface = {
 	isSuccess: false,
 	isLoading: false,
 	message: '',
+	listRequestId: null,
 };
 
 // Create new beer
@@ -44,7 +47,7 @@ export const createBeer = createAsyncThunk(
 		} catch (error: any) {
 			const message =
 				(error.response &&
-					error.respone.data &&
+					error.response.data &&
 					error.response.data.message) ||
 				error.message ||
 				error.toString();
@@ -75,7 +78,7 @@ export const getBeers = createAsyncThunk(
 		} catch (error: any) {
 			const message =
 				(error.response &&
-					error.respone.data &&
+					error.response.data &&
 					error.response.data.message) ||
 				error.message ||
 				error.toString();
@@ -98,7 +101,7 @@ export const userBeers = createAsyncThunk(
 		} catch (error: any) {
 			const message =
 				(error.response &&
-					error.respone.data &&
+					error.response.data &&
 					error.response.data.message) ||
 				error.message ||
 				error.toString();
@@ -117,7 +120,7 @@ export const deleteBeer = createAsyncThunk(
 		} catch (error: any) {
 			const message =
 				(error.response &&
-					error.respone.data &&
+					error.response.data &&
 					error.response.data.message) ||
 				error.message ||
 				error.toString();
@@ -169,12 +172,17 @@ export const beerSlice = createSlice({
 					state.message = action.payload;
 				}
 			)
-			.addCase(getBeers.pending, (state: BeersStateInterface) => {
+			.addCase(getBeers.pending, (state: BeersStateInterface, action) => {
 				state.isLoading = true;
+				state.isError = false;
+				state.listRequestId = action.meta.requestId;
 			})
 			.addCase(
 				getBeers.fulfilled,
 				(state: BeersStateInterface, action) => {
+					if (state.listRequestId !== action.meta.requestId) {
+						return;
+					}
 					state.isLoading = false;
 					state.isSuccess = true;
 					state.currentPage = action.payload.currentPage;
@@ -187,17 +195,26 @@ export const beerSlice = createSlice({
 			.addCase(
 				getBeers.rejected,
 				(state: BeersStateInterface, action) => {
+					if (state.listRequestId !== action.meta.requestId) {
+						return;
+					}
 					state.isLoading = false;
 					state.isError = true;
+					state.results = [];
 					state.message = action.error.message;
 				}
 			)
-			.addCase(userBeers.pending, (state: BeersStateInterface) => {
+			.addCase(userBeers.pending, (state: BeersStateInterface, action) => {
 				state.isLoading = true;
+				state.isError = false;
+				state.listRequestId = action.meta.requestId;
 			})
 			.addCase(
 				userBeers.fulfilled,
 				(state: BeersStateInterface, action) => {
+					if (state.listRequestId !== action.meta.requestId) {
+						return;
+					}
 					state.isLoading = false;
 					state.isSuccess = true;
 					state.currentPage = action.payload.currentPage;
@@ -210,8 +227,12 @@ export const beerSlice = createSlice({
 			.addCase(
 				userBeers.rejected,
 				(state: BeersStateInterface, action) => {
+					if (state.listRequestId !== action.meta.requestId) {
+						return;
+					}
 					state.isLoading = false;
 					state.isError = true;
+					state.results = [];
 					state.message = action.error.message;
 				}
 			)
@@ -245,28 +266,7 @@ export const beerSlice = createSlice({
 					(action.payload as { status?: number } | undefined)?.status ?? 0;
 				state.selectedBeerStatus =
 					status === 404 || status === 400 ? 'notFound' : 'error';
-			})
-			.addCase(deleteBeer.pending, (state: BeersStateInterface) => {
-				state.isLoading = true;
-			})
-			.addCase(
-				deleteBeer.fulfilled,
-				(state: BeersStateInterface, action) => {
-					state.isLoading = false;
-					state.isSuccess = true;
-					// state.results = state.results.filter(
-					//   (beer: BeerEntity) => beer._id !== action.payload.id
-					// );
-				}
-			)
-			.addCase(
-				deleteBeer.rejected,
-				(state: BeersStateInterface, action) => {
-					state.isLoading = false;
-					state.isError = true;
-					state.message = action.error.message;
-				}
-			);
+			});
 	},
 });
 

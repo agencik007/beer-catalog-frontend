@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BeerEntity } from 'types';
 import { BeerItem } from './BeerItem';
@@ -9,15 +9,35 @@ export function BeerResults({
 	pageCount,
 	results,
 	empty,
+	isLoading,
 	onFirstPage,
+	onDeleted,
 }: {
 	page: number;
 	pageCount: number;
 	results: BeerEntity[];
 	empty: ReactNode;
+	isLoading: boolean;
 	onFirstPage: () => void;
+	onDeleted: () => void;
 }) {
 	const { t } = useTranslation();
+
+	// The labels print in once: only the first batch this view receives
+	const firstBatch = useRef<BeerEntity[] | null>(null);
+	const settled = useRef(false);
+	if (results.length > 0) {
+		firstBatch.current ??= results;
+		settled.current ||= firstBatch.current !== results;
+	}
+
+	const shownPage = useRef(page);
+	useEffect(() => {
+		if (shownPage.current !== page) {
+			shownPage.current = page;
+			window.scrollTo(0, 0);
+		}
+	}, [page]);
 
 	if (page > pageCount && pageCount > 0) {
 		return (
@@ -36,10 +56,15 @@ export function BeerResults({
 	}
 
 	return (
-		<div className="beers">
-			{results.map((beer, index) => (
-				<BeerItem key={String(beer._id)} {...beer} index={index} />
-			))}
-		</div>
+		<>
+			<p className="visually-hidden" role="status">
+				{isLoading ? t('common.loading') : ''}
+			</p>
+			<div className={`beers${settled.current ? ' beers--settled' : ''}`} aria-busy={isLoading}>
+				{results.map((beer, index) => (
+					<BeerItem key={String(beer._id)} {...beer} index={index} onDeleted={onDeleted} />
+				))}
+			</div>
+		</>
 	);
 }
