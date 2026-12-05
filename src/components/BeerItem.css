@@ -4,6 +4,13 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
 	gap: var(--space-5);
+	transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* The old page stays while the next one loads; the delay skips the dim on fast answers */
+.beers[aria-busy='true'] {
+	opacity: 0.5;
+	transition-delay: 200ms;
 }
 
 .label {
@@ -19,10 +26,34 @@
 		box-shadow var(--dur) var(--ease-out);
 }
 
-.label:hover,
-.label:focus-within {
+@media (hover: hover) and (pointer: fine) {
+	.label:hover {
+		transform: translateY(-4px);
+		box-shadow: var(--shadow-lift);
+	}
+
+	.label:hover .label__img {
+		transform: rotate(-4deg) translateY(-4px);
+	}
+}
+
+/* Keyboard focus lifts at once, without easing in */
+.label:has(:focus-visible) {
 	transform: translateY(-4px);
 	box-shadow: var(--shadow-lift);
+	transition: none;
+}
+
+.label:has(.label__field:active) {
+	transform: scale(0.985);
+	transition-duration: var(--dur-fast);
+}
+
+/* With a mouse the card is already lifted, so a press settles it back down */
+@media (hover: hover) and (pointer: fine) {
+	.label:has(.label__field:active) {
+		transform: translateY(-1px);
+	}
 }
 
 .label__field {
@@ -38,6 +69,7 @@
 	overflow: hidden;
 	border-radius: 3px 3px 0 0;
 	color: var(--on-field);
+	background: var(--field);
 	text-decoration: none;
 }
 
@@ -51,15 +83,22 @@
 	outline-width: 4px;
 }
 
-/* The colour itself: printed in once on load */
+/* Print-in: a blank sheet wipes off colour and text together, so white names never
+   sit on white stock. Clipped away at rest, and it never takes clicks. */
 .label__field::before {
 	content: '';
 	position: absolute;
-	inset: 0;
-	z-index: -2;
-	background: var(--field);
-	animation: print var(--dur-print) var(--ease-out) both;
-	animation-delay: calc(var(--i, 0) * 70ms);
+	inset: 0 0 22px;
+	z-index: 1;
+	background: var(--stock);
+	clip-path: inset(0 0 0 100%);
+	pointer-events: none;
+	animation: print var(--dur-print) var(--ease-out) backwards;
+	animation-delay: calc(min(var(--i, 0), 5) * 70ms);
+}
+
+.beers--settled .label__field::before {
+	animation: none;
 }
 
 /* The printed band along the bottom of the field */
@@ -105,10 +144,6 @@
 	filter: drop-shadow(0 10px 12px rgba(17, 17, 17, 0.3));
 	transform-origin: 50% 100%;
 	transition: transform var(--dur) var(--ease-out);
-}
-
-.label:hover .label__img {
-	transform: rotate(-4deg) translateY(-4px);
 }
 
 .label__stamp {
@@ -237,4 +272,13 @@
 	color: var(--ink-muted);
 	font-size: var(--text-xs);
 	font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.label:hover,
+	.label:has(:focus-visible),
+	.label:has(.label__field:active),
+	.label:hover .label__img {
+		transform: none;
+	}
 }

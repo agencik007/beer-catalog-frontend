@@ -595,11 +595,20 @@ button {
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 	cursor: pointer;
-	transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+	transition:
+		background var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out),
+		transform var(--dur-fast) var(--ease-out);
 }
 
-.paginate-item:hover:not(:disabled) {
-	background: var(--select);
+@media (hover: hover) and (pointer: fine) {
+	.paginate-item:hover:not(:disabled) {
+		background: var(--select);
+	}
+}
+
+.paginate-item:active:not(:disabled) {
+	transform: scale(0.97);
 }
 
 .paginate-item.active,
@@ -865,12 +874,10 @@ a.field-hint {
 	opacity: 0.7;
 }
 
+/* Wipes the blank sheet off a colour field; the field's own clip-path is the end state */
 @keyframes print {
 	from {
-		clip-path: inset(-2px 100% -2px -2px);
-	}
-	to {
-		clip-path: inset(-2px);
+		clip-path: inset(0);
 	}
 }
 
@@ -928,6 +935,22 @@ a.field-hint {
 	*::before,
 	*::after {
 		animation: none !important;
-		transition: none !important;
+		/* No movement; colour and opacity changes still ease */
+		transition-property: color, background-color, border-color, opacity !important;
+	}
+
+	.paginate-item:active:not(:disabled) {
+		transform: none;
+	}
+
+	/* A still ring looks frozen, so it breathes instead of spinning */
+	.loadingSpinner {
+		animation: breathe 2s ease-in-out infinite !important;
+	}
+}
+
+@keyframes breathe {
+	50% {
+		opacity: 0.4;
 	}
 }

@@ -1,7 +1,7 @@
 import { CSSProperties, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
-import { deleteBeer, getBeers, userBeers } from '../features/beers/beerSlice';
+import { deleteBeer } from '../features/beers/beerSlice';
 import { toast } from 'react-toastify';
 import { AppDispatch, RootState } from 'src/app/store';
 import { Rating } from 'react-simple-star-rating';
@@ -12,15 +12,13 @@ import { beerStyleKey, beerStyleLabel, formatAlcohol, formatDate } from '../lib/
 
 import './BeerItem.css';
 
-export const BeerItem = (beer: BeerEntity & { index?: number }) => {
+export const BeerItem = (beer: BeerEntity & { index?: number; onDeleted: () => void }) => {
 	const { t } = useTranslation();
 	const dispatch: AppDispatch = useDispatch();
 
 	const location = useLocation();
 
-	const { currentPage, limitPerPage } = useSelector(
-		(state: RootState) => state.beers
-	);
+	const { currentPage } = useSelector((state: RootState) => state.beers);
 	const { user } = useSelector((state: RootState) => state.auth);
 
 	const beerId = beer._id ? String(beer._id) : '';
@@ -46,8 +44,7 @@ export const BeerItem = (beer: BeerEntity & { index?: number }) => {
 		}
 
 		toast.success(t('beer.deleted'));
-		const page = { page: currentPage, limit: limitPerPage };
-		dispatch(location.pathname === '/user' ? userBeers(page) : getBeers(page));
+		beer.onDeleted();
 	};
 
 	const isOwner = !!user && beer.user === user._id;

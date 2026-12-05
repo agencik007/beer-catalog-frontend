@@ -148,7 +148,7 @@ Every beer is printed as its own craft label: a flat field of its style colour, 
 
 The material is offset print. A warm paper ground carries white label stock, and everything is drawn in near-black ink as heavy 3px rules and 2px borders. Colour is functional, not decorative: each beer style owns one fixed ink that is the same on the label, in the legend, in the wordmark and in the spinner, and each style field carries its own flat print pattern (stripes, dots, grain) along a band at the bottom. Interface accents stay out of the style palette's way: cobalt for focus and links, black pills for actions.
 
-Density is moderate and editorial. One typeface family, Bricolage Grotesque, does everything: display 800 set tight, body 400. Motion is one signature, the label's colour field printing in once on load with a left-to-right clip-path wipe, plus small, quick hover lifts. Reduced motion turns all of it off.
+Density is moderate and editorial. One typeface family, Bricolage Grotesque, does everything: display 800 set tight, body 400. Motion is one signature, the label's colour field printing in once on load with a left-to-right clip-path wipe, plus small, quick hover lifts. Reduced motion removes the animation and movement; colour and opacity changes still ease.
 
 **Key Characteristics:**
 - Warm paper ground, white stock, ink rules (3px structural, 2px for controls)
@@ -236,7 +236,7 @@ The header is sticky on desktop and static under 720px, where the nav wraps to i
 Flat by default. Depth is drawn, not lit: surfaces separate by ink rules, white stock on paper, and the colour field against the back strip. There is one shadow, and it only appears as a response to state or for floating chrome.
 
 ### Shadow Vocabulary
-- **Lift** (`box-shadow: 0 18px 32px -18px rgba(17, 17, 17, 0.45)`): a label card on hover or focus-within, paired with a 4px rise; also toasts.
+- **Lift** (`box-shadow: 0 18px 32px -18px rgba(17, 17, 17, 0.45)`): a label card on hover or keyboard focus, paired with a 4px rise; also toasts.
 - **Bottle drop** (`filter: drop-shadow(0 10px 12px rgba(17, 17, 17, 0.3))`; detail `0 16px 18px rgba(17, 17, 17, 0.32)`): under the beer image only, so the bottle stands on its field.
 
 ### Named Rules
@@ -264,7 +264,7 @@ Confident black pills that turn cobalt under the pointer.
 ### Cards / Containers (the label)
 - **Corner Style:** 6px.
 - **Background:** stock card; the top is the style's colour field with its print band (22px, 2px top rule in the field's text colour) along the bottom.
-- **Shadow Strategy:** none at rest; Lift plus a 4px rise on hover and focus-within. The bottle tilts -4° and rises 4px on hover.
+- **Shadow Strategy:** none at rest; Lift plus a 4px rise on hover (fine pointers) and keyboard focus. The bottle tilts -4° and rises 4px on hover.
 - **Border:** 3px ink; 3px ink dividers between back-strip cells; a hairline above owner actions.
 - **Internal Padding:** 24px in the field (plus 22px for the band), 12px 16px in the back-strip cells.
 - **Owner stamp:** a small stock pill reading "Yours", 800 uppercase, rotated 4° at the top-right corner.
@@ -284,7 +284,7 @@ Panels (empty, error and out-of-range states; forms) share the material: stock, 
 - **Header:** sticky white stock bar with a 3px ink bottom rule, min height 72px. Wordmark (three style bars plus "World of beers", 1.5rem 800) at left, nav links, then actions pushed right with a black pill (Register when signed out, Create beer when signed in).
 - **Links:** 600 ink text; hover and active draw a 3px ink underline as an inset shadow (160ms).
 - **Mobile:** under 720px the header stops sticking and the nav wraps to a full row.
-- **Pager:** 44px square stock cells, 2px ink border, 6px corners, 700 tabular numbers. Hover fills Highlighter Yellow; the current page is solid ink with stock text.
+- **Pager:** 44px square stock cells, 2px ink border, 6px corners, 700 tabular numbers. Hover (fine pointers) fills Highlighter Yellow, a press scales the cell to 0.97; the current page is solid ink with stock text.
 
 - **Skip link:** "Skip to content" is the header's first element, hidden above the bar until focused, then an ink pill with stock text at the top-left.
 - **Language switch:** the last item in the header actions: a segmented EN | PL control in a 2px ink outline, each option 44px square. The active language is filled ink with stock text (`aria-pressed`); each button reads its full language name to screen readers. The choice is saved and also sets `<html lang>` and the page title. Polish runs longer: labels, chips and nav must survive about 30% more text.
@@ -297,7 +297,7 @@ A stock band under a 3px ink rule: the small wordmark with one line about the pr
 A 64px ring in four style inks (IPA, Lager, Sour, Pilsner) as a conic gradient inside a 3px ink outline, spinning at 1.1s over a paper scrim. After 4s a note explains the backend's cold start.
 
 ### Signature: the print-in
-On load each label's colour field wipes in from left to right, `clip-path: inset(0 100% 0 0)` to `inset(0)`, over 720ms with `cubic-bezier(0.16, 1, 0.3, 1)`, staggered 70ms per card by index. The detail field prints the same way. It runs once; `prefers-reduced-motion: reduce` disables all animation and transitions.
+On load each label's colour field is revealed from left to right, a stock sheet going from `clip-path: inset(0)` to `inset(0 0 0 100%)`, over 720ms with `cubic-bezier(0.16, 1, 0.3, 1)`, staggered 70ms per card by index and capped at the sixth card. It is drawn as a blank sheet wiping off colour and text together. The detail field prints the same way. It runs once per visit to a list (paging does not replay it); `prefers-reduced-motion: reduce` removes animation and movement, keeps colour and opacity transitions, and lets the spinner breathe instead of spin.
 
 ## Do's and Don'ts
 

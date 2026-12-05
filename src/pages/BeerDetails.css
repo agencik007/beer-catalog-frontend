@@ -38,15 +38,19 @@
 	padding: var(--space-6) var(--space-6) calc(var(--space-6) + 30px);
 	border-right: var(--rule);
 	color: var(--on-field);
+	background: var(--field);
 }
 
+/* Print-in: the same blank sheet as on the list labels, so white names never sit on white stock */
 .detail__field::before {
 	content: '';
 	position: absolute;
-	inset: 0;
-	z-index: -2;
-	background: var(--field);
-	animation: print var(--dur-print) var(--ease-out) both;
+	inset: 0 0 30px;
+	z-index: 1;
+	background: var(--stock);
+	clip-path: inset(0 0 0 100%);
+	pointer-events: none;
+	animation: print var(--dur-print) var(--ease-out) backwards;
 }
 
 .detail__field::after {
